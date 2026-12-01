@@ -25,6 +25,7 @@ import {
   JidFilter,
   jidsFromKey,
 } from '@waha/core/utils/jids';
+import { SessionFilter } from '@waha/core/utils/session-filter';
 import {
   GetChatMessagesFilter,
   OverviewFilter,
@@ -94,6 +95,7 @@ export class NowebPersistentStore implements INowebStore {
     private logger: Logger,
     public storage: INowebStorage,
     private jids: JidFilter,
+    private filter: SessionFilter,
   ) {
     this.socket = null;
     this.chatRepo = storage.getChatRepository();
@@ -379,11 +381,23 @@ export class NowebPersistentStore implements INowebStore {
     }
     let messages = update.messages;
     messages = messages.filter((msg) => this.jids.include(msg.key.remoteJid));
+    // Mail2Chat (waha-session-filter): a message the service would drop anyway is not saved either
+    messages = await this.filterMessages(messages);
     const realMessages = messages.filter(esm.b.isRealMessage);
     await this.messagesRepo.upsert(realMessages);
     this.logger.debug(
       `messages.upsert - ${messages.length} got messages, ${realMessages.length} real messages`,
     );
+  }
+
+  private async filterMessages(messages: WAMessage[]): Promise<WAMessage[]> {
+    const kept: WAMessage[] = [];
+    for (const message of messages) {
+      if (await this.filter.include(message.key)) {
+        kept.push(message);
+      }
+    }
+    return kept;
   }
 
   private async onMessageUpdate(updates) {
@@ -656,6 +670,10 @@ export class NowebPersistentStore implements INowebStore {
   private async onMessageReaction(reactions) {
     for (const { key, reaction } of reactions) {
       if (!this.jids.include(key.remoteJid)) {
+        continue;
+      }
+      // Mail2Chat (waha-session-filter): the message was not saved, so its reaction has nothing to update
+      if (!(await this.filter.include(key))) {
         continue;
       }
       const msg = await this.messagesRepo.getByJidById(key.remoteJid, key.id);

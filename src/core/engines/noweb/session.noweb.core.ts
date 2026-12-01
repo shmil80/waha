@@ -95,6 +95,7 @@ import {
   toJID,
   isJidGroup,
 } from '@waha/core/utils/jids';
+import { SessionFilter } from '@waha/core/utils/session-filter';
 import { DistinctAck, DistinctMessages } from '@waha/core/utils/reactive';
 import {
   flipObject,
@@ -498,6 +499,24 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     return createAgentProxy(this.proxyConfig);
   }
 
+  // Mail2Chat (waha-session-filter): made once from the session config; the store answers the chat and LID questions
+  private sessionFilterInstance: SessionFilter = null;
+
+  protected get sessionFilter(): SessionFilter {
+    if (!this.sessionFilterInstance) {
+      this.sessionFilterInstance = new SessionFilter(
+        this.sessionConfig?.filter,
+        {
+          getChat: (jid) => this.store?.getChat(jid) ?? Promise.resolve(null),
+          pnOfLid: (lid) =>
+            this.store?.findPNByLid(lid) ?? Promise.resolve(null),
+        },
+        this.logger,
+      );
+    }
+    return this.sessionFilterInstance;
+  }
+
   private async ensureStore() {
     if (this.store) {
       return;
@@ -520,6 +539,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
       this.loggerBuilder.child({ name: NowebPersistentStore.name }),
       storage,
       this.jids,
+      this.sessionFilter,
     );
     await this.store.init();
   }
@@ -3071,10 +3091,25 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     //
     // Messages
     //
+    // The filter's archived state follows the chat events
+    this.sock.ev.on('chats.upsert', (chats) =>
+      this.sessionFilter.onChatsUpsert(chats),
+    );
+    this.sock.ev.on('chats.update', (updates) =>
+      this.sessionFilter.onChatsUpdate(updates),
+    );
+    this.sock.ev.on('chats.delete', (ids) =>
+      this.sessionFilter.onChatsDelete(ids),
+    );
     const messagesUpsert$ = fromEvent(this.sock.ev, 'messages.upsert').pipe(
       map((event: BaileysEventMap['messages.upsert']) => event.messages),
       mergeAll(),
       filter((msg) => this.jids.include(msg.key.remoteJid)),
+      // Mail2Chat: what the service would drop anyway goes no further (no event, no media download, no webhook); concatMap keeps the order
+      concatMap(async (msg) =>
+        (await this.sessionFilter.include(msg.key)) ? msg : null,
+      ),
+      filter(Boolean),
       share(),
     );
     let [messagesFromMe$, messagesFromOthers$] = partition(
@@ -3165,6 +3200,9 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     const messageReactions$ = messagesUpsert$.pipe(
       concatMap((message) => this.processMessageReaction(message)),
       filter(Boolean),
+      filter(
+        (reaction) => reaction.fromMe || !this.sessionFilter.ignoreReactions,
+      ),
     );
     this.events2.get(WAHAEvents.MESSAGE_REACTION).switch(messageReactions$);
 

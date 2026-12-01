@@ -227,6 +227,42 @@ export class IgnoreConfig {
   broadcast?: boolean;
 }
 
+// Mail2Chat (waha-session-filter): what the Mail2Chat service would drop anyway, decided in WAHA before an event is built or the message is saved
+export class SessionFilterDto {
+  @ApiProperty({ description: 'Drop every incoming message (the license ended)' })
+  @IsBoolean()
+  @IsOptional()
+  dropAll?: boolean;
+
+  @ApiProperty({ description: 'Drop the messages of archived chats' })
+  @IsBoolean()
+  @IsOptional()
+  ignoreArchived?: boolean;
+
+  @ApiProperty({ description: 'Drop incoming reactions' })
+  @IsBoolean()
+  @IsOptional()
+  ignoreReactions?: boolean;
+
+  @ApiProperty({ description: 'Chat ids to drop (number@s.whatsapp.net, id@g.us)' })
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  blockedChats?: string[];
+
+  @ApiProperty({ description: 'Only these groups; null is any group' })
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  allowedGroups?: string[] | null;
+
+  @ApiProperty({ description: 'Only messages written by these phone numbers; null is anyone' })
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  allowedSenders?: string[] | null;
+}
+
 export class ClientSessionConfig {
   @IsString()
   @IsOptional()
@@ -285,6 +321,16 @@ export class SessionConfig {
   @Type(() => IgnoreConfig)
   @IsOptional()
   ignore?: IgnoreConfig;
+
+  @ApiProperty({
+    description:
+      'Mail2Chat: drop messages the Mail2Chat service would drop anyway (NOWEB only)',
+    required: false,
+  })
+  @ValidateNested()
+  @Type(() => SessionFilterDto)
+  @IsOptional()
+  filter?: SessionFilterDto;
 
   @ApiProperty({
     description:
