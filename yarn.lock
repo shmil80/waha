@@ -38,7 +38,7 @@ __metadata:
 
 "@adiwajshing/baileys@patch:@adiwajshing/baileys@github%3Adevlikeapro/Baileys%23fork-master-2026-04-28#./patches/baileys-poll-vote-hide.patch&./patches/baileys-offline-batches.patch::locator=waha%40workspace%3A.":
   version: 7.0.0-rc14
-  resolution: "@adiwajshing/baileys@patch:@adiwajshing/baileys@https%3A//github.com/devlikeapro/Baileys.git%23commit=f6bf3cfdf9c9acab637e9807d0d069209aa83b7e#./patches/baileys-poll-vote-hide.patch&./patches/baileys-offline-batches.patch::version=7.0.0-rc14&hash=c86676&locator=waha%40workspace%3A."
+  resolution: "@adiwajshing/baileys@patch:@adiwajshing/baileys@https%3A//github.com/devlikeapro/Baileys.git%23commit=1b2092437dac51c71a91ecfffa35973256e0bd72#./patches/baileys-poll-vote-hide.patch&./patches/baileys-offline-batches.patch::version=7.0.0-rc14&hash=c86676&locator=waha%40workspace%3A."
   dependencies:
     "@cacheable/node-cache": "npm:^1.4.0"
     "@hapi/boom": "npm:^9.1.3"
@@ -63,7 +63,7 @@ __metadata:
       optional: true
     link-preview-js:
       optional: true
-  checksum: 10/1570866eb5cec3767612dbfc31adf4d2b04c21fc639c1ad8131cf7f6e3fa933fac08284fd0aeb97c5fc67d5ffb942e36d764bd3fea95a8a9a929ab6c35c774ea
+  checksum: 10/95af9d76f3963b72b86dd6762e276572d0b537075e363b282723e951f4ef84f88eba0ddbd55d789494a8602ba5e4ee0a7d9eed91f20439f89e423fe24a40db3a
   languageName: node
   linkType: hard
 
@@ -1344,7 +1344,7 @@ __metadata:
   resolution: "@devlikeapro/chatwoot-sdk@https://github.com/devlikeapro/chatwoot-sdk.git#commit=acdd9106c68b4d5b6c6c8f51d7c3e9a9660ff3b0"
   dependencies:
     axios: "npm:^0.27.2"
-  checksum: 10/fdd40d247585152fdbeac1eccdb01dc291175336b3a88640fb68c718e1d337ce8b6e9ed52a9233f7961538ffdbec18344bda384feac1080c34c30037c2e437a0
+  checksum: 10/d0829edd6ed09777e76d3cec09812ef089d65a10c4a220f04cfddf901711ed28287afde60a097472a77556f08e35a641d873b71889e2a209a2b293815bcd80c6
   languageName: node
   linkType: hard
 
@@ -5144,7 +5144,7 @@ __metadata:
 "@wppconnect/wa-js@github:wppconnect-team/wa-js#main":
   version: 4.8.6
   resolution: "@wppconnect/wa-js@https://github.com/wppconnect-team/wa-js.git#commit=c9e1f389e6ed15b2530238d22ecd75862e14af06"
-  checksum: 10/319c042a96670ef71f6a1b55d39fb0c4cf5a860e4fccf6efe0128fbb279509f950788ea0db577ea2c833f2db705b866db95da74ccc488aabc62a225553fbda0c
+  checksum: 10/a873fc7256b5720cf71736476b70caa0ad5899459a91f80fae47f46d79e4886e5a1d3e7c97c2a04019550082cc2237027e83567ced40b37c14538097ff2fa7be
   languageName: node
   linkType: hard
 
